@@ -42,6 +42,7 @@ export default function AdminQueuePage() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
     const stored = typeof window !== "undefined" ? localStorage.getItem("wlpass_admin_secret") : null;
@@ -89,6 +90,34 @@ export default function AdminQueuePage() {
     setAuthed(true);
   }
 
+  async function handleDelete(id: string, name: string) {
+    if (!window.confirm(`Delete "${name}" and all its addresses? This can't be undone.`)) {
+      return;
+    }
+    setDeletingId(id);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/delete-collection", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-admin-secret": secret },
+        body: JSON.stringify({ collectionId: id }),
+      });
+      const text = await res.text();
+      let data: any;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(`Server returned ${res.status}: ${text.slice(0, 300)}`);
+      }
+      if (!res.ok) throw new Error(`[${res.status}] ${data.error || "Unknown error"}`);
+      setRows((prev) => (prev ? prev.filter((r) => r.id !== id) : prev));
+    } catch (e: any) {
+      setError(e.message || "Something went wrong.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   if (!authed) {
     return (
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
@@ -123,30 +152,49 @@ export default function AdminQueuePage() {
 
       {rows &&
         rows.map((row) => (
-          <Link
+          <div
             key={row.id}
-            href={`/admin/review?collection=${row.id}`}
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 14,
+              gap: 10,
               padding: "16px 14px",
               border: `1px solid ${tokens.line}`,
               borderRadius: 10,
               marginBottom: 10,
-              textDecoration: "none",
-              color: tokens.ink,
               flexWrap: "wrap",
             }}
           >
-            <div style={{ fontSize: 14, fontWeight: 600, flex: 1, minWidth: 120 }}>{row.collectionName}</div>
-            <div style={{ fontSize: 12, color: tokens.sub, display: "flex", gap: 14, flexWrap: "wrap" }}>
-              {row.addressCount} addresses · {timeAgo(row.createdAt)}
-            </div>
-            <div style={{ fontSize: 11, fontWeight: 700, padding: "5px 10px", borderRadius: 999, whiteSpace: "nowrap", ...tagStyle(row.status) }}>
-              {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
-            </div>
-          </Link>
+            <Link
+              href={`/admin/review?collection=${row.id}`}
+              style={{ display: "flex", alignItems: "center", gap: 14, flex: 1, minWidth: 0, textDecoration: "none", color: tokens.ink, flexWrap: "wrap" }}
+            >
+              <div style={{ fontSize: 14, fontWeight: 600, flex: 1, minWidth: 120 }}>{row.collectionName}</div>
+              <div style={{ fontSize: 12, color: tokens.sub, display: "flex", gap: 14, flexWrap: "wrap" }}>
+                {row.addressCount} addresses · {timeAgo(row.createdAt)}
+              </div>
+              <div style={{ fontSize: 11, fontWeight: 700, padding: "5px 10px", borderRadius: 999, whiteSpace: "nowrap", ...tagStyle(row.status) }}>
+                {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
+              </div>
+            </Link>
+            <button
+              onClick={() => handleDelete(row.id, row.collectionName)}
+              disabled={deletingId === row.id}
+              style={{
+                background: "none",
+                border: `1px solid ${tokens.line}`,
+                borderRadius: 8,
+                color: "#C0392B",
+                fontSize: 12,
+                fontWeight: 600,
+                padding: "8px 12px",
+                cursor: "pointer",
+                flexShrink: 0,
+              }}
+            >
+              {deletingId === row.id ? "..." : "Delete"}
+            </button>
+          </div>
         ))}
     </div>
   );
