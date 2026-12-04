@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { randomUUID } from "crypto";
 
 export async function POST(req: NextRequest) {
   const url = process.env.SUPABASE_URL;
@@ -26,17 +27,15 @@ export async function POST(req: NextRequest) {
   }
 
   const supabase = createClient(url, key);
+  const id = randomUUID();
 
-  const { data, error } = await supabase
-    .from("collections")
-    .insert({
-      collection_name: collectionName,
-      socials: socials || null,
-      description: description || null,
-      creator_wallet: creatorWallet,
-    })
-    .select("id")
-    .single();
+  const { error } = await supabase.from("collections").insert({
+    id,
+    collection_name: collectionName,
+    socials: socials || null,
+    description: description || null,
+    creator_wallet: creatorWallet,
+  });
 
   if (error) {
     return NextResponse.json(
@@ -45,5 +44,5 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  return NextResponse.json({ id: data.id });
+  return NextResponse.json({ id });
 }
