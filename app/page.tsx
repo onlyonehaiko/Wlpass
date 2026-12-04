@@ -1,128 +1,75 @@
-"use client";
-
-import { useState } from "react";
+import Link from "next/link";
 
 const tokens = {
   ink: "#0B0B0C",
   sub: "#6B6B72",
   line: "#E7E7EA",
   accent: "#2B4CFF",
-  surface: "#F7F7F8",
-  good: "#1A8A4C",
 };
 
-export default function CheckWalletPage() {
-  const [address, setAddress] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<null | { held: boolean; count: number }>(null);
-  const [error, setError] = useState("");
-
-  async function handleCheck() {
-    setError("");
-    setResult(null);
-    const trimmed = address.trim();
-    if (!trimmed) {
-      setError("Enter an address first.");
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/check-wallet?address=${encodeURIComponent(trimmed)}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Something went wrong.");
-      setResult(data);
-    } catch (e: any) {
-      setError(e.message || "Something went wrong.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
+export default function LandingPage() {
   return (
-    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "28px 20px" }}>
-      <div style={{ width: "100%", maxWidth: 440, textAlign: "center" }}>
-        <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 23, marginBottom: 10 }}>Check my wallet</h1>
-        <p style={{ fontSize: 14, color: tokens.sub, margin: "0 0 26px" }}>
-          Paste any XRPL address to see if it holds a WL Pass.
-        </p>
-        <div style={{ display: "flex", gap: 10, marginBottom: 20 }}>
-          <input
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            placeholder="rN4aBcD9f...8pQ2"
-            style={{
-              flex: 1,
-              background: tokens.surface,
-              border: `1px solid ${tokens.line}`,
-              borderRadius: 9,
-              padding: "0 14px",
-              height: 48,
-              fontSize: 13,
-              fontFamily: "monospace",
-              color: tokens.ink,
-            }}
-          />
-          <button
-            onClick={handleCheck}
-            disabled={loading}
-            style={{
-              background: tokens.accent,
-              color: "#fff",
-              border: "none",
-              fontFamily: "'Space Grotesk', sans-serif",
-              fontWeight: 700,
-              fontSize: 14,
-              padding: "0 20px",
-              borderRadius: 9,
-              cursor: "pointer",
-            }}
-          >
-            {loading ? "Checking..." : "Check"}
-          </button>
+    <div style={{ width: "100%", maxWidth: 1040, margin: "0 auto" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px", borderBottom: `1px solid ${tokens.line}` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <svg width="28" height="24" viewBox="0 0 40 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#9DB8FF" />
+                <stop offset="100%" stopColor="#2B4CFF" />
+              </linearGradient>
+            </defs>
+            <path d="M14 0L4 32H0L10 0H14Z" fill="url(#logoGrad)" />
+            <path d="M28 0L18 32H14L24 0H28Z" fill="url(#logoGrad)" />
+          </svg>
+          <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 18, letterSpacing: "0.5px" }}>PASS</span>
         </div>
+        <Link href="/check" style={{ fontSize: 14, color: tokens.sub, textDecoration: "none" }}>
+          Check my wallet
+        </Link>
+      </div>
 
-        {error && <p style={{ color: "#C0392B", fontSize: 13, marginBottom: 16 }}>{error}</p>}
-
-        {result && result.held && (
-          <div
-            style={{
-              border: `1px solid ${tokens.line}`,
-              borderRadius: 12,
-              padding: 18,
-              display: "flex",
-              alignItems: "center",
-              gap: 14,
-              textAlign: "left",
-            }}
+      <div style={{ padding: "56px 24px 40px" }}>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: tokens.accent, background: "rgba(43,76,255,0.08)", padding: "6px 12px", borderRadius: 999, marginBottom: 20 }}>
+          Soulbound whitelist tickets
+        </div>
+        <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: "clamp(32px, 6vw, 52px)", lineHeight: 1.1, margin: 0 }}>
+          Know you are in,
+          <br />
+          before mint day.
+        </h1>
+        <p style={{ fontSize: 16, lineHeight: 1.6, color: tokens.sub, margin: "20px 0 28px", maxWidth: 520 }}>
+          A creator picks their whitelist. You get a ticket sent straight to your wallet, verifiable on chain, with no DMs and no guessing until the mint goes live.
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+          <Link
+            href="/connect"
+            style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14, padding: "15px 24px", borderRadius: 9, flex: "1 1 180px", textAlign: "center", background: tokens.accent, color: "#fff", textDecoration: "none" }}
           >
-            <div
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: "50%",
-                background: "rgba(26,138,76,0.1)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              <span style={{ color: tokens.good, fontSize: 18 }}>✓</span>
-            </div>
-            <div>
-              <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 2 }}>WL Pass found</div>
-              <div style={{ fontSize: 12, color: tokens.sub }}>
-                This wallet holds {result.count} pass{result.count === 1 ? "" : "es"} from this issuer.
-              </div>
-            </div>
-          </div>
-        )}
+            Apply as a creator
+          </Link>
+          <Link
+            href="/check"
+            style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14, padding: "15px 24px", borderRadius: 9, flex: "1 1 180px", textAlign: "center", background: "#fff", color: tokens.ink, border: `1px solid ${tokens.line}`, textDecoration: "none" }}
+          >
+            Check my wallet
+          </Link>
+        </div>
+      </div>
 
-        {result && !result.held && (
-          <div style={{ border: `1px solid ${tokens.line}`, borderRadius: 12, padding: 18, fontSize: 13, color: tokens.sub }}>
-            No pass found for this address.
-          </div>
-        )}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 1, background: tokens.line, margin: "48px 24px 56px", border: `1px solid ${tokens.line}`, borderRadius: 12, overflow: "hidden" }}>
+        <div style={{ background: "#fff", padding: 24 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, margin: "12px 0 6px" }}>No gambling</div>
+          <div style={{ fontSize: 13, lineHeight: 1.55, color: tokens.sub }}>See the ticket in your wallet. That is your confirmation, nothing else needed.</div>
+        </div>
+        <div style={{ background: "#fff", padding: 24 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, margin: "12px 0 6px" }}>No DMs, ever</div>
+          <div style={{ fontSize: 13, lineHeight: 1.55, color: tokens.sub }}>A ticket only ever appears in your wallet. Anyone messaging you about it is a scam.</div>
+        </div>
+        <div style={{ background: "#fff", padding: 24 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, margin: "12px 0 6px" }}>Verifiable by anyone</div>
+          <div style={{ fontSize: 13, lineHeight: 1.55, color: tokens.sub }}>Every ticket is public on the ledger, so no one has to take a creator's word for it.</div>
+        </div>
       </div>
     </div>
   );
