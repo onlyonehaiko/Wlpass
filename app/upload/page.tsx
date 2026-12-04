@@ -43,6 +43,7 @@ function parseAddresses(raw: string) {
 
 function UploadInner() {
   const params = useSearchParams();
+  const router = useRouter();
   const collectionId = params.get("collection") || "";
 
   const [fileName, setFileName] = useState("");
@@ -50,7 +51,6 @@ function UploadInner() {
   const [parsed, setParsed] = useState<{ valid: string[]; issues: string[]; total: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
 
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -95,25 +95,12 @@ function UploadInner() {
         throw new Error(`Server returned ${res.status}: ${text.slice(0, 300)}`);
       }
       if (!res.ok) throw new Error(`[${res.status}] ${data.error || "Unknown error"}`);
-      setDone(true);
+      router.push(`/pending?collection=${collectionId}`);
     } catch (e: any) {
       setError(e.message || "Something went wrong.");
     } finally {
       setSubmitting(false);
     }
-  }
-
-  if (done) {
-    return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center" }}>
-        <div>
-          <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 23 }}>Addresses received</h1>
-          <p style={{ color: tokens.sub, fontSize: 14 }}>
-            {parsed?.valid.length} addresses saved. We'll be in touch once your pass is ready.
-          </p>
-        </div>
-      </div>
-    );
   }
 
   return (
