@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 const tokens = {
   ink: "#0B0B0C",
@@ -10,13 +11,13 @@ const tokens = {
 };
 
 export default function ConnectPage() {
+  const router = useRouter();
   const [wallet, setWallet] = useState("");
   const [name, setName] = useState("");
   const [socials, setSocials] = useState("");
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
 
   async function handleSubmit() {
     setError("");
@@ -48,23 +49,13 @@ export default function ConnectPage() {
       if (!res.ok) {
         throw new Error(`[${res.status}] ${data.error || "Unknown error"}`);
       }
-      setDone(true);
+
+      router.push(`/upload?collection=${data.id}`);
     } catch (e: any) {
       setError(e.message || "Something went wrong.");
     } finally {
       setLoading(false);
     }
-  }
-
-  if (done) {
-    return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center" }}>
-        <div>
-          <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 23 }}>Submitted</h1>
-          <p style={{ color: tokens.sub, fontSize: 14 }}>We will review your pass and be in touch.</p>
-        </div>
-      </div>
-    );
   }
 
   return (
