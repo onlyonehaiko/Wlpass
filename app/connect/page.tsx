@@ -1,5 +1,4 @@
 "use client";
-
 import { useState } from "react";
 
 const tokens = {
@@ -37,8 +36,18 @@ export default function ConnectPage() {
           creatorWallet: wallet,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Something went wrong.");
+
+      const text = await res.text();
+      let data: any;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(`Server returned ${res.status}: ${text.slice(0, 300)}`);
+      }
+
+      if (!res.ok) {
+        throw new Error(`[${res.status}] ${data.error || "Unknown error"}`);
+      }
       setDone(true);
     } catch (e: any) {
       setError(e.message || "Something went wrong.");
@@ -97,7 +106,9 @@ export default function ConnectPage() {
         style={{ width: "100%", minHeight: 84, background: tokens.surface, border: `1px solid ${tokens.line}`, borderRadius: 9, padding: "13px 14px", fontSize: 14, marginBottom: 10, boxSizing: "border-box", fontFamily: "inherit" }}
       />
 
-      {error && <p style={{ color: "#C0392B", fontSize: 13, margin: "8px 0" }}>{error}</p>}
+      {error && (
+        <p style={{ color: "#C0392B", fontSize: 13, margin: "8px 0", whiteSpace: "pre-wrap" }}>{error}</p>
+      )}
 
       <button
         onClick={handleSubmit}
