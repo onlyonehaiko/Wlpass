@@ -57,17 +57,17 @@ export default function LandingPage() {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 1, background: tokens.line, margin: "48px 24px 56px", border: `1px solid ${tokens.line}`, borderRadius: 12, overflow: "hidden" }}>
-        <div style={{ background: "#fff", padding: 24 }}>
-          <div style={{ fontSize: 14, fontWeight: 600, margin: "12px 0 6px" }}>No gambling</div>
+      <div style={{ border: `1px solid ${tokens.line}`, borderRadius: 12, overflow: "hidden", margin: "48px 24px 56px" }}>
+        <div style={{ padding: 24, borderBottom: `1px solid ${tokens.line}` }}>
+          <div style={{ fontSize: 14, fontWeight: 600, margin: "0 0 6px" }}>No gambling</div>
           <div style={{ fontSize: 13, lineHeight: 1.55, color: tokens.sub }}>See the ticket in your wallet. That is your confirmation, nothing else needed.</div>
         </div>
-        <div style={{ background: "#fff", padding: 24 }}>
-          <div style={{ fontSize: 14, fontWeight: 600, margin: "12px 0 6px" }}>No DMs, ever</div>
+        <div style={{ padding: 24, borderBottom: `1px solid ${tokens.line}` }}>
+          <div style={{ fontSize: 14, fontWeight: 600, margin: "0 0 6px" }}>No DMs, ever</div>
           <div style={{ fontSize: 13, lineHeight: 1.55, color: tokens.sub }}>A ticket only ever appears in your wallet. Anyone messaging you about it is a scam.</div>
         </div>
-        <div style={{ background: "#fff", padding: 24 }}>
-          <div style={{ fontSize: 14, fontWeight: 600, margin: "12px 0 6px" }}>Verifiable by anyone</div>
+        <div style={{ padding: 24 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, margin: "0 0 6px" }}>Verifiable by anyone</div>
           <div style={{ fontSize: 13, lineHeight: 1.55, color: tokens.sub }}>Every ticket is public on the ledger, so no one has to take a creator's word for it.</div>
         </div>
       </div>
