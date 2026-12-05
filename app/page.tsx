@@ -82,7 +82,8 @@ export default function LandingPage() {
       </div>
 
       <style>{`
-        .wlp-page { position: relative; background: #FAFAFB; min-height: 100vh; overflow-x: hidden; }
+        html, body { overflow-x: hidden; margin: 0; }
+        .wlp-page { position: relative; background: #FAFAFB; min-height: 100vh; overflow-x: hidden; width: 100%; }
         .wlp-glow { position: absolute; width: 480px; height: 480px; border-radius: 50%; background: radial-gradient(circle, rgba(43,76,255,0.14) 0%, rgba(43,76,255,0) 70%); top: -200px; right: -160px; pointer-events: none; z-index: 0; }
         .wlp-wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 20px 20px 0; position: relative; z-index: 1; }
         .wlp-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 12px 22px; border-radius: 999px;
@@ -99,7 +100,7 @@ export default function LandingPage() {
         .wlp-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: #2B4CFF; background: #fff; border: 1px solid rgba(43,76,255,0.18); padding: 7px 14px; border-radius: 999px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(43,76,255,0.08); }
         .wlp-dot { width: 6px; height: 6px; border-radius: 50%; background: #2B4CFF; animation: wlp-pulse 1.8s ease-in-out infinite; }
         @keyframes wlp-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(0.8); } }
-       .wlp-h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -0.025em; font-size: clamp(34px, 7vw, 54px); line-height: 1.08; margin: 0 auto; color: #121225; max-width: 680px; width: 100%; text-align: center; }
+        .wlp-h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -0.025em; font-size: clamp(34px, 7vw, 54px); line-height: 1.08; margin: 0 auto; color: #121225; max-width: 680px; width: 100%; text-align: center; }
         .wlp-accent-text { color: #2B4CFF; }
         .wlp-sub { font-size: 16px; line-height: 1.65; color: #5B5B68; margin: 22px auto 28px; max-width: 440px; width: 100%; text-align: center; }
         .wlp-lead { display: block; color: #121225; font-weight: 600; margin-bottom: 6px; }
@@ -110,7 +111,10 @@ export default function LandingPage() {
         .wlp-secondary { background: #fff; color: #121225; border-color: #E7E7EA; }
         .wlp-secondary:active { transform: scale(0.96); background: #FAFAFB; }
         .wlp-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 50px 22px 56px; }
-        .wlp-feat { background: #fff; padding: 26px 22px; border-radius: 16px; box-shadow: 0 1px 2px rgba(10,10,20,0.04), 0 10px 28px rgba(10,10,20,0.06); text-align: center; display: flex; flex-direction: column; align-items: center; transition: transform .15s ease, box-shadow .15s ease; -webkit-tap-highlight-color: transparent; }
+        .wlp-feat { opacity: 0; transform: translateY(14px); animation: wlp-fadeUp .7s ease forwards; background: #fff; padding: 26px 22px; border-radius: 16px; box-shadow: 0 1px 2px rgba(10,10,20,0.04), 0 10px 28px rgba(10,10,20,0.06); text-align: center; display: flex; flex-direction: column; align-items: center; transition: transform .15s ease, box-shadow .15s ease; -webkit-tap-highlight-color: transparent; }
+        .wlp-feat:nth-child(1) { animation-delay: .6s; }
+        .wlp-feat:nth-child(2) { animation-delay: .7s; }
+        .wlp-feat:nth-child(3) { animation-delay: .8s; }
         .wlp-feat:active { transform: translateY(-2px) scale(0.99); box-shadow: 0 14px 30px rgba(10,10,20,0.09); }
         .wlp-icon { width: 38px; height: 38px; border-radius: 10px; background: rgba(43,76,255,0.08); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; color: #2B4CFF; }
         .wlp-feat-t { font-size: 14px; font-weight: 600; margin: 0 0 6px; color: #121225; }
