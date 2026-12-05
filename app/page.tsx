@@ -82,7 +82,8 @@ export default function LandingPage() {
       </div>
 
       <style>{`
-        html, body { overflow-x: hidden; margin: 0; }
+        *, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: hidden; margin: 0; }
         .wlp-page { position: relative; background: #FAFAFB; min-height: 100vh; overflow-x: hidden; width: 100%; }
         .wlp-glow { position: absolute; width: 480px; height: 480px; border-radius: 50%; background: radial-gradient(circle, rgba(43,76,255,0.14) 0%, rgba(43,76,255,0) 70%); top: -200px; right: -160px; pointer-events: none; z-index: 0; }
         .wlp-wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 20px 20px 0; position: relative; z-index: 1; }
