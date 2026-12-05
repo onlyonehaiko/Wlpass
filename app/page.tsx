@@ -19,11 +19,10 @@ export default function LandingPage() {
             </svg>
             <span className="wlp-logo">WL PASS</span>
           </div>
-          <Link href="/check" className="wlp-navbtn">
-            Check my wallet
-          </Link>
+          <Link href="/signin" className="wlp-btn wlp-secondary">
+  Sign in as creator
+</Link>
         </div>
-
         <div className="wlp-hero">
           <div className="wlp-badge wlp-fade wlp-d1">
             <span className="wlp-dot" />
