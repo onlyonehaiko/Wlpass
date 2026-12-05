@@ -19,10 +19,11 @@ export default function LandingPage() {
             </svg>
             <span className="wlp-logo">WL PASS</span>
           </div>
-          <Link href="/signin" className="wlp-btn wlp-secondary">
-  Sign in as creator
-</Link>
+          <Link href="/check" className="wlp-navbtn">
+            Check my wallet
+          </Link>
         </div>
+
         <div className="wlp-hero">
           <div className="wlp-badge wlp-fade wlp-d1">
             <span className="wlp-dot" />
@@ -41,8 +42,8 @@ export default function LandingPage() {
             <Link href="/connect" className="wlp-btn wlp-primary">
               Apply as a creator
             </Link>
-            <Link href="/check" className="wlp-btn wlp-secondary">
-              Check my wallet
+            <Link href="/signin" className="wlp-btn wlp-secondary">
+              Sign in as creator
             </Link>
           </div>
         </div>
@@ -82,7 +83,7 @@ export default function LandingPage() {
 
       <style>{`
         *, *::before, *::after { box-sizing: border-box; }
-html, body { overflow-x: hidden; margin: 0; }
+        html, body { overflow-x: hidden; margin: 0; }
         .wlp-page { position: relative; background: #FAFAFB; min-height: 100vh; overflow-x: hidden; width: 100%; }
         .wlp-glow { position: absolute; width: 480px; height: 480px; border-radius: 50%; background: radial-gradient(circle, rgba(43,76,255,0.14) 0%, rgba(43,76,255,0) 70%); top: -200px; right: -160px; pointer-events: none; z-index: 0; }
         .wlp-wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 20px 20px 0; position: relative; z-index: 1; }
