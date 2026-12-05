@@ -33,6 +33,7 @@ function DashboardInner() {
   const [error, setError] = useState("");
   const [showAddresses, setShowAddresses] = useState(false);
   const [sendMsg, setSendMsg] = useState("");
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     if (!collectionId) {
@@ -59,6 +60,32 @@ function DashboardInner() {
       }
     })();
   }, [collectionId]);
+
+  async function handleSend() {
+    setSendMsg("");
+    setSending(true);
+    try {
+      const res = await fetch("/api/send-passes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ collectionId }),
+      });
+      const text = await res.text();
+      let json: any;
+      try {
+        json = JSON.parse(text);
+      } catch {
+        throw new Error(`Server returned ${res.status}: ${text.slice(0, 300)}`);
+      }
+      if (!res.ok) throw new Error(json.error || "Unknown error");
+      setSendMsg(`Sent ${json.sent} pass offers (${json.failed} failed). Recipients need to accept the offer in their wallet to claim it.`);
+      setData((prev) => (prev ? { ...prev, status: "sent" } : prev));
+    } catch (e: any) {
+      setSendMsg(`Error: ${e.message || "Something went wrong."}`);
+    } finally {
+      setSending(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -115,8 +142,8 @@ function DashboardInner() {
       </div>
 
       <button
-        onClick={() => setSendMsg("Sending isn't switched on yet — this is the last piece being built.")}
-        disabled={data.status !== "ready"}
+        onClick={handleSend}
+        disabled={data.status !== "ready" || sending}
         style={{
           width: "100%",
           background: data.status === "ready" ? tokens.accent : tokens.surface,
@@ -130,7 +157,7 @@ function DashboardInner() {
           cursor: data.status === "ready" ? "pointer" : "not-allowed",
         }}
       >
-        {data.status === "sent" ? "Already sent" : "Send passes"}
+        {sending ? "Sending..." : data.status === "sent" ? "Already sent" : "Send passes"}
       </button>
 
       {sendMsg && <p style={{ fontSize: 12, color: tokens.sub, marginTop: 12 }}>{sendMsg}</p>}
