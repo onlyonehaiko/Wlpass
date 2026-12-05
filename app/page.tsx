@@ -99,9 +99,9 @@ export default function LandingPage() {
         .wlp-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: #2B4CFF; background: #fff; border: 1px solid rgba(43,76,255,0.18); padding: 7px 14px; border-radius: 999px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(43,76,255,0.08); }
         .wlp-dot { width: 6px; height: 6px; border-radius: 50%; background: #2B4CFF; animation: wlp-pulse 1.8s ease-in-out infinite; }
         @keyframes wlp-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(0.8); } }
-        .wlp-h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -0.025em; font-size: clamp(34px, 7vw, 54px); line-height: 1.08; margin: 0; color: #121225; max-width: 680px; }
+       .wlp-h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -0.025em; font-size: clamp(34px, 7vw, 54px); line-height: 1.08; margin: 0 auto; color: #121225; max-width: 680px; width: 100%; text-align: center; }
         .wlp-accent-text { color: #2B4CFF; }
-        .wlp-sub { font-size: 16px; line-height: 1.65; color: #5B5B68; margin: 22px 0 28px; max-width: 440px; }
+        .wlp-sub { font-size: 16px; line-height: 1.65; color: #5B5B68; margin: 22px auto 28px; max-width: 440px; width: 100%; text-align: center; }
         .wlp-lead { display: block; color: #121225; font-weight: 600; margin-bottom: 6px; }
         .wlp-btnrow { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
         .wlp-btn { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; padding: 16px 26px; border-radius: 999px; cursor: pointer; border: 1px solid transparent; text-align: center; transition: transform .12s ease, box-shadow .12s ease; -webkit-tap-highlight-color: transparent; user-select: none; text-decoration: none; display: inline-block; }
