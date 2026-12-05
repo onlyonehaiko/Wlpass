@@ -187,7 +187,7 @@ function ReviewInner() {
             <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 15, marginBottom: 18 }}>Pass artwork</h2>
 
             {done ? (
-              <p style={{ fontSize: 14, color: tokens.sub }}>Finalized — this collection is ready to send.</p>
+              <p style={{ fontSize: 14, color: tokens.sub }}>Finalized, this collection is ready to send.</p>
             ) : (
               <>
                 <label
