@@ -1,12 +1,15 @@
 "use client";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
-export default function ConnectPage() {
+function ConnectInner() {
   const router = useRouter();
+  const params = useSearchParams();
+  const xHandle = params.get("x_handle") || "";
+  const xError = params.get("x_error");
+
   const [wallet, setWallet] = useState("");
   const [name, setName] = useState("");
-  const [socials, setSocials] = useState("");
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -17,6 +20,10 @@ export default function ConnectPage() {
       setError("Wallet address and collection name are required.");
       return;
     }
+    if (!xHandle) {
+      setError("Connect your X account first.");
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/submit-collection", {
@@ -24,7 +31,7 @@ export default function ConnectPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           collectionName: name,
-          socials,
+          socials: `https://x.com/${xHandle}`,
           description,
           creatorWallet: wallet,
         }),
@@ -77,13 +84,24 @@ export default function ConnectPage() {
             style={{ width: "100%", background: "#F7F7F8", border: "1px solid #E7E7EA", borderRadius: 9, padding: "13px 14px", fontSize: 14, marginBottom: 18, boxSizing: "border-box" }}
           />
 
-          <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 7 }}>X or website, optional</label>
-          <input
-            value={socials}
-            onChange={(e) => setSocials(e.target.value)}
-            placeholder="x.com/yourcollection"
-            style={{ width: "100%", background: "#F7F7F8", border: "1px solid #E7E7EA", borderRadius: 9, padding: "13px 14px", fontSize: 14, marginBottom: 18, boxSizing: "border-box" }}
-          />
+          <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 7 }}>Connect X</label>
+          {xHandle ? (
+            <div style={{ width: "100%", background: "rgba(26,138,76,0.08)", border: "1px solid rgba(26,138,76,0.25)", borderRadius: 9, padding: "13px 14px", fontSize: 14, marginBottom: 8, color: "#1A8A4C", fontWeight: 600 }}>
+              ✓ Connected as @{xHandle}
+            </div>
+          ) : (
+            <a
+              href="/api/auth/x/start"
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", background: "#0B0B0C", color: "#fff", borderRadius: 9, padding: "13px 14px", fontSize: 14, fontWeight: 700, marginBottom: 8, textDecoration: "none", boxSizing: "border-box" }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M18.9 2H22l-7.6 8.7L23 22h-7.1l-5.5-7.2L4 22H1l8.1-9.3L1 2h7.3l5 6.6L18.9 2zm-1.2 18h1.9L7.3 3.9H5.3L17.7 20z"/></svg>
+              Connect X
+            </a>
+          )}
+          {xError && <p style={{ color: "#C0392B", fontSize: 12, margin: "0 0 10px" }}>Couldn't verify your X account, try again.</p>}
+          <p style={{ fontSize: 12, color: "#9A9AA0", margin: "0 0 18px" }}>
+            Required. This confirms it's really you, so no one else can submit a list under your name.
+          </p>
 
           <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 7 }}>Short description</label>
           <textarea
@@ -115,5 +133,13 @@ export default function ConnectPage() {
         @keyframes wlp-fadeUp { to { opacity: 1; transform: translateY(0); } }
       `}</style>
     </div>
+  );
+}
+
+export default function ConnectPage() {
+  return (
+    <Suspense fallback={null}>
+      <ConnectInner />
+    </Suspense>
   );
 }
