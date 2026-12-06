@@ -1,127 +1,68 @@
 "use client";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-const tokens = {
-  ink: "#0B0B0C",
-  sub: "#6B6B72",
-  line: "#E7E7EA",
-  accent: "#2B4CFF",
-  surface: "#F7F7F8",
-};
-
-function PendingInner() {
+function LiveInner() {
   const params = useSearchParams();
   const collectionId = params.get("collection") || "";
+  const [collectionName, setCollectionName] = useState("");
 
-  const [email, setEmail] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  const [saved, setSaved] = useState(false);
-
-  async function handleNotify() {
-    setError("");
-    if (!email.trim()) {
-      setError("Enter an email first, or skip this step.");
-      return;
-    }
-    if (!collectionId) {
-      setError("Missing collection reference.");
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const res = await fetch("/api/set-notify-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ collectionId, email: email.trim() }),
-      });
-      const text = await res.text();
-      let data: any;
+  useEffect(() => {
+    if (!collectionId) return;
+    (async () => {
       try {
-        data = JSON.parse(text);
+        const res = await fetch(`/api/dashboard?collection=${collectionId}`);
+        const data = await res.json();
+        if (res.ok) setCollectionName(data.collectionName);
       } catch {
-        throw new Error(`Server returned ${res.status}: ${text.slice(0, 300)}`);
+        // silent — name is cosmetic, page still works without it
       }
-      if (!res.ok) throw new Error(`[${res.status}] ${data.error || "Unknown error"}`);
-      setSaved(true);
-    } catch (e: any) {
-      setError(e.message || "Something went wrong.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
+    })();
+  }, [collectionId]);
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "32px 20px" }}>
-      <div style={{ width: "100%", maxWidth: 420, textAlign: "center" }}>
-        <div style={{ width: 72, height: 72, margin: "0 auto 24px", position: "relative" }}>
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              borderRadius: "50%",
-              background: `conic-gradient(${tokens.accent} 0deg, #D8DEFF 160deg, ${tokens.accent} 360deg)`,
-              animation: "wlpass-spin 2.2s linear infinite",
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              inset: 4,
-              borderRadius: "50%",
-              background: "#fff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 22,
-              color: tokens.accent,
-              animation: "wlpass-pulse 1.6s ease-in-out infinite",
-            }}
-          >
-            ⏱
-          </div>
+    <div className="wlp-page">
+      <div className="wlp-wrap">
+        <div className="wlp-fade wlp-d1" style={{ width: 88, height: 88, margin: "0 auto 26px", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div className="wlp-ring" style={{ animationDelay: "0s" }} />
+          <div className="wlp-ring" style={{ animationDelay: ".7s" }} />
+          <div className="wlp-ring" style={{ animationDelay: "1.4s" }} />
+          <div style={{ width: 16, height: 16, borderRadius: "50%", background: "#2B4CFF", boxShadow: "0 0 0 6px rgba(43,76,255,0.12)" }} />
         </div>
 
-        <div style={{ display: "inline-block", fontSize: 12, color: tokens.accent, background: "rgba(43,76,255,0.08)", padding: "5px 12px", borderRadius: 999, marginBottom: 18 }}>
-          Submitted
+        <div className="wlp-fade wlp-d2" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700, color: "#2B4CFF", background: "#fff", border: "1px solid rgba(43,76,255,0.18)", padding: "6px 14px", borderRadius: 999, marginBottom: 22 }}>
+          ● Live
         </div>
-        <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 26, marginBottom: 12 }}>
-          Your WL pass is being crafted
+
+        <h1 className="wlp-fade wlp-d3" style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, letterSpacing: "-0.02em", fontSize: 28, margin: "0 0 10px" }}>
+          You're live
         </h1>
-        <p style={{ fontSize: 14, lineHeight: 1.6, color: tokens.sub, margin: "0 0 28px" }}>
-          We review every submission by hand before it goes out, usually ready within a day.
+
+        <p className="wlp-fade wlp-d4" style={{ fontSize: 14, lineHeight: 1.6, color: "#5B5B68", margin: "0 0 30px" }}>
+          {collectionName || "Your"} whitelist is live.
+          <br />
+          Anyone on your list can confirm it instantly with "Check my wallet."
         </p>
 
-        {saved ? (
-          <p style={{ fontSize: 13, color: tokens.sub }}>We'll email you when it's ready.</p>
-        ) : (
-          <>
-            <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@email.com"
-                style={{ flex: 1, height: 48, background: tokens.surface, border: `1px solid ${tokens.line}`, borderRadius: 9, padding: "0 14px", fontSize: 14, color: tokens.ink }}
-              />
-              <button
-                onClick={handleNotify}
-                disabled={submitting}
-                style={{ background: tokens.accent, color: "#fff", border: "none", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14, padding: "0 20px", borderRadius: 9, cursor: "pointer" }}
-              >
-                {submitting ? "Saving..." : "Notify me"}
-              </button>
-            </div>
-            {error && <p style={{ color: "#C0392B", fontSize: 13, margin: "8px 0" }}>{error}</p>}
-            <p style={{ fontSize: 12, color: "#9A9AA0", margin: 0 }}>Optional, skip it and check your dashboard anytime.</p>
-          </>
-        )}
+        <a
+          className="wlp-fade wlp-d4"
+          href={`/dashboard?collection=${collectionId}`}
+          style={{ display: "block", width: "100%", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14, padding: 15, borderRadius: 999, background: "#2B4CFF", color: "#fff", boxShadow: "0 8px 20px rgba(43,76,255,0.28)", textDecoration: "none", textAlign: "center" }}
+        >
+          View dashboard
+        </a>
       </div>
 
       <style>{`
-        @keyframes wlpass-spin { to { transform: rotate(360deg); } }
-        @keyframes wlpass-pulse { 0%, 100% { opacity: 0.55; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1); } }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { overflow-x: hidden; margin: 0; }
+        .wlp-page { position: relative; background: #FAFAFB; min-height: 100vh; width: 100%; overflow-x: hidden; display: flex; align-items: center; justify-content: center; }
+        .wlp-wrap { width: 100%; max-width: 420px; margin: 0 auto; padding: 32px 20px; text-align: center; }
+        .wlp-fade { opacity: 0; transform: translateY(14px); animation: wlp-fadeUp .7s ease forwards; }
+        .wlp-d1 { animation-delay: .05s; } .wlp-d2 { animation-delay: .2s; } .wlp-d3 { animation-delay: .35s; } .wlp-d4 { animation-delay: .5s; }
+        @keyframes wlp-fadeUp { to { opacity: 1; transform: translateY(0); } }
+        .wlp-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #2B4CFF; opacity: 0; animation: wlp-ring 2.2s ease-out infinite; }
+        @keyframes wlp-ring { 0% { transform: scale(0.4); opacity: .55; } 100% { transform: scale(1.4); opacity: 0; } }
       `}</style>
     </div>
   );
@@ -130,7 +71,7 @@ function PendingInner() {
 export default function PendingPage() {
   return (
     <Suspense fallback={null}>
-      <PendingInner />
+      <LiveInner />
     </Suspense>
   );
 }
