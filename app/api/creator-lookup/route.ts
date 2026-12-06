@@ -21,11 +21,9 @@ export async function GET(req: NextRequest) {
 
   const { data, error } = await supabase
     .from("collections")
-    .select("id, status")
+    .select("id, collection_name, created_at")
     .eq("creator_wallet", wallet.trim())
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .order("created_at", { ascending: false });
 
   if (error) {
     return NextResponse.json(
@@ -34,9 +32,11 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  if (!data) {
+  if (!data || data.length === 0) {
     return NextResponse.json({ error: "No submission found for that wallet address." }, { status: 404 });
   }
 
-  return NextResponse.json({ id: data.id, status: data.status });
+  return NextResponse.json({
+    collections: data.map((c: any) => ({ id: c.id, name: c.collection_name, createdAt: c.created_at })),
+  });
 }
