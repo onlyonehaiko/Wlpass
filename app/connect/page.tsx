@@ -106,7 +106,7 @@ export default function ConnectPage() {
       </div>
 
       <style>{`
-        *, *::before, *::as::after { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         html, body { overflow-x: hidden; margin: 0; }
         .wlp-page { position: relative; background: #FAFAFB; min-height: 100vh; width: 100%; overflow-x: hidden; }
         .wlp-wrap { width: 100%; max-width: 480px; margin: 0 auto; padding: 44px 24px 60px; }
