@@ -7,7 +7,7 @@ function base64url(input: Buffer) {
 
 export async function GET(req: NextRequest) {
   const clientId = process.env.X_CLIENT_ID;
-  const siteUrl = `${req.nextUrl.protocol}//${req.nextUrl.host}`;
+  const siteUrl = `https://${req.nextUrl.host}`;
 
   if (!clientId) {
     return NextResponse.json({ error: "Missing X_CLIENT_ID env var." }, { status: 500 });
