@@ -7,8 +7,7 @@ function base64url(input: Buffer) {
 
 export async function GET(req: NextRequest) {
   const clientId = process.env.X_CLIENT_ID;
-  const siteUrl = `https://${req.nextUrl.host}`;
-
+  const siteUrl = "https://wlpass-five.vercel.app";
   if (!clientId) {
     return NextResponse.json({ error: "Missing X_CLIENT_ID env var." }, { status: 500 });
   }
