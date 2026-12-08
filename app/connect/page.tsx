@@ -7,7 +7,7 @@ function ConnectInner() {
   const params = useSearchParams();
   const xHandle = params.get("x_handle") || "";
   const xError = params.get("x_error");
-
+const xErrorDetail = params.get("detail");
   const [wallet, setWallet] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
