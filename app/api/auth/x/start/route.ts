@@ -6,7 +6,7 @@ function base64url(input: Buffer) {
 }
 
 export async function GET(req: NextRequest) {
-    const clientId = process.env.X_CLIENT_ID?.trim();
+  const clientId = process.env.X_CLIENT_ID?.trim();
   const secret = process.env.ADMIN_SECRET;
   const siteUrl = "https://wlpass-five.vercel.app";
 
@@ -14,16 +14,19 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: `Missing env vars. X_CLIENT_ID set: ${!!clientId}, ADMIN_SECRET set: ${!!secret}` }, { status: 500 });
   }
 
+  const returnToRaw = req.nextUrl.searchParams.get("return_to") || "/connect";
+  const returnTo = returnToRaw === "/signin" ? "/signin" : "/connect";
+
   const verifier = base64url(crypto.randomBytes(32));
   const challenge = base64url(crypto.createHash("sha256").update(verifier).digest());
 
-  const payload = base64url(Buffer.from(JSON.stringify({ v: verifier, n: crypto.randomBytes(8).toString("hex") })));
+  const payload = base64url(Buffer.from(JSON.stringify({ v: verifier, r: returnTo, n: crypto.randomBytes(8).toString("hex") })));
   const sig = base64url(crypto.createHmac("sha256", secret).update(payload).digest());
   const state = `${payload}.${sig}`;
 
   const redirectUri = `${siteUrl}/api/auth/x/callback`;
 
-    const authUrl = new URL("https://x.com/i/oauth2/authorize");
+  const authUrl = new URL("https://x.com/i/oauth2/authorize");
   authUrl.searchParams.set("response_type", "code");
   authUrl.searchParams.set("client_id", clientId);
   authUrl.searchParams.set("redirect_uri", redirectUri);
