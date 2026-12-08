@@ -1,21 +1,44 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
+
+function base64url(input: Buffer) {
+  return input.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
 
 export async function GET(req: NextRequest) {
   const clientId = process.env.X_CLIENT_ID;
   const clientSecret = process.env.X_CLIENT_SECRET;
+  const secret = process.env.ADMIN_SECRET;
   const siteUrl = "https://wlpass-five.vercel.app";
+
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state");
-  const storedState = req.cookies.get("x_oauth_state")?.value;
-  const verifier = req.cookies.get("x_oauth_verifier")?.value;
 
-  if (!clientId || !clientSecret) {
-    return NextResponse.json({ error: "Missing X_CLIENT_ID or X_CLIENT_SECRET env var." }, { status: 500 });
+  if (!clientId || !clientSecret || !secret) {
+    return NextResponse.json({ error: "Missing env vars." }, { status: 500 });
   }
-    if (!code || !state || !storedState || !verifier || state !== storedState) {
-    const reason = !code ? "no_code" : !state ? "no_state" : !storedState ? "no_stored_state_cookie" : !verifier ? "no_verifier_cookie" : "state_mismatch";
-    return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=${encodeURIComponent(reason)}`);
+  if (!code || !state) {
+    return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=no_code_or_state`);
   }
+
+  const parts = state.split(".");
+  if (parts.length !== 2) {
+    return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=bad_state_format`);
+  }
+  const [payload, sig] = parts;
+  const expectedSig = base64url(crypto.createHmac("sha256", secret).update(payload).digest());
+  if (sig !== expectedSig) {
+    return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=state_signature_mismatch`);
+  }
+
+  let verifier: string;
+  try {
+    const decoded = JSON.parse(Buffer.from(payload.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"));
+    verifier = decoded.v;
+  } catch {
+    return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=bad_state_payload`);
+  }
+
   const redirectUri = `${siteUrl}/api/auth/x/callback`;
   const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
 
@@ -53,10 +76,7 @@ export async function GET(req: NextRequest) {
     const meData = await meRes.json();
     const username = meData.data?.username;
 
-    const res = NextResponse.redirect(`${siteUrl}/connect?x_handle=${encodeURIComponent(username)}`);
-    res.cookies.delete("x_oauth_verifier");
-    res.cookies.delete("x_oauth_state");
-    return res;
+    return NextResponse.redirect(`${siteUrl}/connect?x_handle=${encodeURIComponent(username)}`);
   } catch (e: any) {
     return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=${encodeURIComponent(e.message || "unknown")}`);
   }
