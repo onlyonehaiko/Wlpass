@@ -8,13 +8,12 @@ const tokens = {
   line: "#E7E7EA",
   accent: "#2B4CFF",
   surface: "#F7F7F8",
-  good: "#1A8A4C",
 };
 
 type Row = {
   id: string;
   collectionName: string;
-  status: string;
+  socials: string | null;
   createdAt: string;
   addressCount: number;
 };
@@ -28,12 +27,6 @@ function timeAgo(iso: string) {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   return `${days}d ago`;
-}
-
-function tagStyle(status: string) {
-  if (status === "ready") return { background: "rgba(43,76,255,0.08)", color: tokens.accent };
-  if (status === "sent") return { background: "rgba(26,138,76,0.08)", color: tokens.good };
-  return { background: tokens.surface, color: tokens.sub };
 }
 
 export default function AdminQueuePage() {
@@ -144,7 +137,7 @@ export default function AdminQueuePage() {
   return (
     <div style={{ width: "100%", maxWidth: 760, margin: "0 auto", padding: "28px 20px 48px" }}>
       <div style={{ fontSize: 12, color: "#9A9AA0", marginBottom: 6 }}>Admin</div>
-      <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 21, marginBottom: 22 }}>Submissions</h1>
+      <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 21, marginBottom: 22 }}>Collections</h1>
 
       {loading && <p style={{ fontSize: 14, color: tokens.sub }}>Loading...</p>}
       {error && <p style={{ color: "#C0392B", fontSize: 13, marginBottom: 16 }}>{error}</p>}
@@ -171,10 +164,9 @@ export default function AdminQueuePage() {
             >
               <div style={{ fontSize: 14, fontWeight: 600, flex: 1, minWidth: 120 }}>{row.collectionName}</div>
               <div style={{ fontSize: 12, color: tokens.sub, display: "flex", gap: 14, flexWrap: "wrap" }}>
-                {row.addressCount} addresses · {timeAgo(row.createdAt)}
-              </div>
-              <div style={{ fontSize: 11, fontWeight: 700, padding: "5px 10px", borderRadius: 999, whiteSpace: "nowrap", ...tagStyle(row.status) }}>
-                {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
+                {row.socials && <span>{row.socials.replace("https://x.com/", "@")}</span>}
+                <span>{row.addressCount} addresses</span>
+                <span>{timeAgo(row.createdAt)}</span>
               </div>
             </Link>
             <button
