@@ -121,10 +121,18 @@ function DashboardInner() {
     }
   }
 
-  if (loading) {
+    if (loading) {
     return (
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <p style={{ fontSize: 14, color: "#6B6B72" }}>Loading...</p>
+        <div style={{ display: "flex", gap: 8 }}>
+          <span className="wlp-loaddot" style={{ animationDelay: "0s" }} />
+          <span className="wlp-loaddot" style={{ animationDelay: ".2s" }} />
+          <span className="wlp-loaddot" style={{ animationDelay: ".4s" }} />
+        </div>
+        <style>{`
+          .wlp-loaddot { width: 9px; height: 9px; border-radius: 50%; background: #2B4CFF; display: inline-block; animation: wlp-loadpulse 1.2s ease-in-out infinite; }
+          @keyframes wlp-loadpulse { 0%, 80%, 100% { opacity: .3; background: #9DB8FF; transform: scale(0.85); } 40% { opacity: 1; background: #2B4CFF; transform: scale(1); } }
+        `}</style>
       </div>
     );
   }
