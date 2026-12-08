@@ -7,14 +7,19 @@ function base64url(input: Buffer) {
 
 export async function GET(req: NextRequest) {
   const clientId = process.env.X_CLIENT_ID;
+  const secret = process.env.ADMIN_SECRET;
   const siteUrl = "https://wlpass-five.vercel.app";
-  if (!clientId) {
-    return NextResponse.json({ error: "Missing X_CLIENT_ID env var." }, { status: 500 });
+
+  if (!clientId || !secret) {
+    return NextResponse.json({ error: `Missing env vars. X_CLIENT_ID set: ${!!clientId}, ADMIN_SECRET set: ${!!secret}` }, { status: 500 });
   }
 
   const verifier = base64url(crypto.randomBytes(32));
   const challenge = base64url(crypto.createHash("sha256").update(verifier).digest());
-  const state = base64url(crypto.randomBytes(16));
+
+  const payload = base64url(Buffer.from(JSON.stringify({ v: verifier, n: crypto.randomBytes(8).toString("hex") })));
+  const sig = base64url(crypto.createHmac("sha256", secret).update(payload).digest());
+  const state = `${payload}.${sig}`;
 
   const redirectUri = `${siteUrl}/api/auth/x/callback`;
 
@@ -27,8 +32,5 @@ export async function GET(req: NextRequest) {
   authUrl.searchParams.set("code_challenge", challenge);
   authUrl.searchParams.set("code_challenge_method", "S256");
 
-  const res = NextResponse.redirect(authUrl.toString());
-  res.cookies.set("x_oauth_verifier", verifier, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 600, path: "/" });
-  res.cookies.set("x_oauth_state", state, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 600, path: "/" });
-  return res;
+  return NextResponse.redirect(authUrl.toString());
 }
