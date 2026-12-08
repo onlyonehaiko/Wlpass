@@ -6,7 +6,7 @@ function base64url(input: Buffer) {
 }
 
 export async function GET(req: NextRequest) {
-  const clientId = process.env.X_CLIENT_ID;
+    const clientId = process.env.X_CLIENT_ID?.trim();
   const secret = process.env.ADMIN_SECRET;
   const siteUrl = "https://wlpass-five.vercel.app";
 
