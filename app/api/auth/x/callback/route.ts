@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
   const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
 
   try {
-    const tokenRes = await fetch("https://api.twitter.com/2/oauth2/token", {
+        const tokenRes = await fetch("https://api.twitter.com/2/oauth2/token", {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
@@ -54,6 +54,7 @@ export async function GET(req: NextRequest) {
         code,
         redirect_uri: redirectUri,
         code_verifier: verifier,
+        client_id: clientId,
       }).toString(),
     });
 
