@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
 
   const { data, error } = await supabase
     .from("collections")
-    .select("id, collection_name, status, created_at, addresses(count)")
+    .select("id, collection_name, socials, created_at, addresses(count)")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
   const rows = (data || []).map((row: any) => ({
     id: row.id,
     collectionName: row.collection_name,
-    status: row.status,
+    socials: row.socials,
     createdAt: row.created_at,
     addressCount: row.addresses?.[0]?.count ?? 0,
   }));
