@@ -27,7 +27,7 @@ export default function LandingPage() {
         <div className="wlp-hero">
           <div className="wlp-badge wlp-fade wlp-d1">
             <span className="wlp-dot" />
-            Soulbound whitelist tickets
+            Creator-verified whitelist
           </div>
           <h1 className="wlp-h1 wlp-fade wlp-d2">
             Know you are in
@@ -36,7 +36,7 @@ export default function LandingPage() {
           </h1>
           <p className="wlp-sub wlp-fade wlp-d3">
             <span className="wlp-lead">A creator picks their whitelist.</span>
-            You get a ticket sent straight to your wallet, verifiable on chain, with no DMs and no guessing until the mint goes live.
+            You get an instant answer straight from their own list, checked against your wallet address, no DMs and no guessing until the mint goes live.
           </p>
           <div className="wlp-btnrow wlp-fade wlp-d4">
             <Link href="/connect" className="wlp-btn wlp-primary">
@@ -57,7 +57,7 @@ export default function LandingPage() {
               </svg>
             </div>
             <div className="wlp-feat-t">No gambling</div>
-            <div className="wlp-feat-d">See the ticket in your wallet. That is your confirmation, nothing else needed.</div>
+            <div className="wlp-feat-d">A clear yes or no, straight away. That is your confirmation, nothing else needed.</div>
           </div>
           <div className="wlp-feat">
             <div className="wlp-icon">
@@ -66,7 +66,7 @@ export default function LandingPage() {
               </svg>
             </div>
             <div className="wlp-feat-t">No DMs, ever</div>
-            <div className="wlp-feat-d">A ticket only ever appears in your wallet. Anyone messaging you about it is a scam.</div>
+            <div className="wlp-feat-d">Your status only ever shows up here. Anyone messaging you about it is a scam.</div>
           </div>
           <div className="wlp-feat">
             <div className="wlp-icon">
@@ -75,8 +75,8 @@ export default function LandingPage() {
                 <path d="M21 21l-4.35-4.35" strokeLinecap="round" />
               </svg>
             </div>
-            <div className="wlp-feat-t">Verifiable by anyone</div>
-            <div className="wlp-feat-d">Every ticket is public on the ledger, so no one has to take a creator's word for it.</div>
+            <div className="wlp-feat-t">Straight from the source</div>
+            <div className="wlp-feat-d">Checked directly against the list the creator submitted, not a screenshot or a second-hand reply.</div>
           </div>
         </div>
       </div>
@@ -112,7 +112,7 @@ export default function LandingPage() {
         .wlp-secondary { background: #fff; color: #121225; border-color: #E7E7EA; }
         .wlp-secondary:active { transform: scale(0.96); background: #FAFAFB; }
         .wlp-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 50px 22px 56px; }
-        .wlp-feat { opacity: 0; transform: translateY(14px); animation: wlp-fadeUp .7s ease forwards; background: #fff; padding: 26px 22px; border-radius: 16px; box-shadow: 0 1px 2px rgba(10,10,20,0.04), 0 10px 28px rgba(10,10,20,0.06); text-align: center; display: flex; flex-direction: column; align-items: center; transition: transform .15s ease, box-shadow .15s ease; -webkit-tap-highlight-color: transparent; }
+        .wlp-feat { opacity: 0; transform: translateY(14px); animation: wlp-fadeUp .7s ease forwards; background: #fff; padding: 22px; border-radius: 16px; box-shadow: 0 1px 2px rgba(10,10,20,0.04), 0 10px 28px rgba(10,10,20,0.06); text-align: center; display: flex; flex-direction: column; align-items: center; transition: transform .15s ease, box-shadow .15s ease; -webkit-tap-highlight-color: transparent; }
         .wlp-feat:nth-child(1) { animation-delay: .6s; }
         .wlp-feat:nth-child(2) { animation-delay: .7s; }
         .wlp-feat:nth-child(3) { animation-delay: .8s; }
