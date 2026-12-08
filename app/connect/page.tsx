@@ -94,8 +94,8 @@ const xErrorDetail = params.get("detail");
               ✓ Connected as @{xHandle}
             </div>
           ) : (
-            <a
-              href="/api/auth/x/start"
+                        <a
+              href="/api/auth/x/start?return_to=/connect"
               style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", background: "#0B0B0C", color: "#fff", borderRadius: 9, padding: "13px 14px", fontSize: 14, fontWeight: 700, marginBottom: 8, textDecoration: "none", boxSizing: "border-box" }}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M18.9 2H22l-7.6 8.7L23 22h-7.1l-5.5-7.2L4 22H1l8.1-9.3L1 2h7.3l5 6.6L18.9 2zm-1.2 18h1.9L7.3 3.9H5.3L17.7 20z"/></svg>
