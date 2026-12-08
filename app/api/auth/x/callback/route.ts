@@ -49,12 +49,13 @@ export async function GET(req: NextRequest) {
         "Content-Type": "application/x-www-form-urlencoded",
         Authorization: `Basic ${basicAuth}`,
       },
-      body: new URLSearchParams({
+            body: new URLSearchParams({
         grant_type: "authorization_code",
         code,
         redirect_uri: redirectUri,
         code_verifier: verifier,
         client_id: clientId,
+        client_secret: clientSecret,
       }).toString(),
     });
 
