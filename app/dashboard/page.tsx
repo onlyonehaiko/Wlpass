@@ -8,6 +8,35 @@ type Data = {
   addresses: string[];
 };
 
+const XRPL_ADDR_RE = /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/;
+
+function parseAddresses(raw: string) {
+  const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length > 0);
+  const seen = new Set<string>();
+  const valid: string[] = [];
+  const issues: string[] = [];
+
+  lines.forEach((line, idx) => {
+    const addr = line.split(",")[0].trim();
+    if (!addr) {
+      issues.push(`Line ${idx + 1}, empty value`);
+      return;
+    }
+    if (!XRPL_ADDR_RE.test(addr)) {
+      issues.push(`Line ${idx + 1}, "${addr.slice(0, 14)}" doesn't look like a valid XRPL address`);
+      return;
+    }
+    if (seen.has(addr)) {
+      issues.push(`Line ${idx + 1}, duplicate`);
+      return;
+    }
+    seen.add(addr);
+    valid.push(addr);
+  });
+
+  return { valid, issues, total: lines.length };
+}
+
 function DashboardInner() {
   const params = useSearchParams();
   const collectionId = params.get("collection") || "";
@@ -16,6 +45,12 @@ function DashboardInner() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showAddresses, setShowAddresses] = useState(false);
+
+  const [editing, setEditing] = useState(false);
+  const [raw, setRaw] = useState("");
+  const [parsed, setParsed] = useState<{ valid: string[]; issues: string[]; total: number } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveMsg, setSaveMsg] = useState("");
 
   useEffect(() => {
     if (!collectionId) {
@@ -42,6 +77,49 @@ function DashboardInner() {
       }
     })();
   }, [collectionId]);
+
+  function startEditing() {
+    if (!data) return;
+    setRaw(data.addresses.join("\n"));
+    setParsed(parseAddresses(data.addresses.join("\n")));
+    setSaveMsg("");
+    setEditing(true);
+  }
+
+  function handleRawChange(value: string) {
+    setRaw(value);
+    setParsed(value.trim() ? parseAddresses(value) : null);
+  }
+
+  async function handleSave() {
+    setSaveMsg("");
+    if (!parsed || parsed.valid.length === 0) {
+      setSaveMsg("No valid addresses to save.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch("/api/edit-addresses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ collectionId, addresses: parsed.valid }),
+      });
+      const text = await res.text();
+      let json: any;
+      try {
+        json = JSON.parse(text);
+      } catch {
+        throw new Error(`Server returned ${res.status}: ${text.slice(0, 300)}`);
+      }
+      if (!res.ok) throw new Error(json.error || "Unknown error");
+      setData((prev) => (prev ? { ...prev, addresses: parsed.valid, addressCount: parsed.valid.length } : prev));
+      setEditing(false);
+    } catch (e: any) {
+      setSaveMsg(e.message || "Something went wrong.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -76,24 +154,79 @@ function DashboardInner() {
           Anyone on your list can confirm it instantly with "Check my wallet."
         </p>
 
-        <div className="wlp-fade wlp-d3" style={{ border: "1px solid #E7E7EA", borderRadius: 10, padding: 16, marginBottom: 28 }}>
-          <div style={{ fontSize: 11, color: "#6B6B72", marginBottom: 5 }}>Addresses</div>
-          <div style={{ fontSize: 20, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif" }}>{data.addressCount}</div>
-        </div>
+        {!editing && (
+          <>
+            <div className="wlp-fade wlp-d3" style={{ border: "1px solid #E7E7EA", borderRadius: 10, padding: 16, marginBottom: 20 }}>
+              <div style={{ fontSize: 11, color: "#6B6B72", marginBottom: 5 }}>Addresses</div>
+              <div style={{ fontSize: 20, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif" }}>{data.addressCount}</div>
+            </div>
 
-        <span
-          className="wlp-fade wlp-d4"
-          onClick={() => setShowAddresses((v) => !v)}
-          style={{ display: "block", fontSize: 13, color: "#6B6B72", cursor: "pointer" }}
-        >
-          {showAddresses ? "Hide address list" : "View address list"}
-        </span>
+            <button
+              className="wlp-fade wlp-d4"
+              onClick={startEditing}
+              style={{ width: "100%", background: "#fff", border: "1px solid #E7E7EA", color: "#0B0B0C", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14, padding: 14, borderRadius: 9, cursor: "pointer", marginBottom: 14 }}
+            >
+              Edit list
+            </button>
 
-        {showAddresses && (
-          <div style={{ marginTop: 14, background: "#F7F7F8", border: "1px solid #E7E7EA", borderRadius: 9, padding: 14, fontFamily: "monospace", fontSize: 12, color: "#6B6B72", lineHeight: 1.9, textAlign: "left", maxHeight: 220, overflowY: "auto" }}>
-            {data.addresses.map((a, i) => (
-              <div key={i}>{a}</div>
-            ))}
+            <span
+              className="wlp-fade wlp-d4"
+              onClick={() => setShowAddresses((v) => !v)}
+              style={{ display: "block", fontSize: 13, color: "#6B6B72", cursor: "pointer" }}
+            >
+              {showAddresses ? "Hide address list" : "View address list"}
+            </span>
+
+            {showAddresses && (
+              <div style={{ marginTop: 14, background: "#F7F7F8", border: "1px solid #E7E7EA", borderRadius: 9, padding: 14, fontFamily: "monospace", fontSize: 12, color: "#6B6B72", lineHeight: 1.9, textAlign: "left", maxHeight: 220, overflowY: "auto" }}>
+                {data.addresses.map((a, i) => (
+                  <div key={i}>{a}</div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {editing && (
+          <div style={{ textAlign: "left" }}>
+            <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 7 }}>Edit your address list</label>
+            <textarea
+              value={raw}
+              onChange={(e) => handleRawChange(e.target.value)}
+              style={{ width: "100%", minHeight: 160, background: "#F7F7F8", border: "1px solid #E7E7EA", borderRadius: 9, padding: "13px 14px", fontSize: 13, fontFamily: "monospace", boxSizing: "border-box", marginBottom: 14 }}
+            />
+
+            {parsed && (
+              <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
+                <div style={{ flex: 1, borderRadius: 9, padding: "10px 12px", fontSize: 13, fontWeight: 600, background: "rgba(26,138,76,0.08)", color: "#1A8A4C" }}>
+                  {parsed.valid.length} valid
+                </div>
+                {parsed.issues.length > 0 && (
+                  <div style={{ flex: 1, borderRadius: 9, padding: "10px 12px", fontSize: 13, fontWeight: 600, background: "rgba(181,121,12,0.08)", color: "#B5790C" }}>
+                    {parsed.issues.length} need a fix
+                  </div>
+                )}
+              </div>
+            )}
+
+            {saveMsg && <p style={{ color: "#C0392B", fontSize: 13, marginBottom: 12 }}>{saveMsg}</p>}
+
+            <div style={{ display: "flex", gap: 10 }}>
+              <button
+                onClick={handleSave}
+                disabled={saving || !parsed || parsed.valid.length === 0}
+                style={{ flex: 1, background: "#2B4CFF", color: "#fff", border: "none", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14, padding: 14, borderRadius: 9, cursor: "pointer", opacity: saving || !parsed || parsed.valid.length === 0 ? 0.6 : 1 }}
+              >
+                {saving ? "Saving..." : "Save changes"}
+              </button>
+              <button
+                onClick={() => setEditing(false)}
+                disabled={saving}
+                style={{ flex: 1, background: "#fff", border: "1px solid #E7E7EA", color: "#0B0B0C", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14, padding: 14, borderRadius: 9, cursor: "pointer" }}
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         )}
       </div>
