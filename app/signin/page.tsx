@@ -1,42 +1,43 @@
 "use client";
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
-export default function SignInPage() {
-  const [wallet, setWallet] = useState("");
+function SignInInner() {
+  const params = useSearchParams();
+  const xHandle = params.get("x_handle");
+  const xError = params.get("x_error");
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [collections, setCollections] = useState<{ id: string; name: string }[] | null>(null);
 
-  async function handleContinue() {
-    setError("");
-    setCollections(null);
-    if (!wallet.trim()) {
-      setError("Enter your wallet address first.");
-      return;
-    }
+  useEffect(() => {
+    if (!xHandle) return;
     setLoading(true);
-    try {
-      const res = await fetch(`/api/creator-lookup?wallet=${encodeURIComponent(wallet.trim())}`);
-      const text = await res.text();
-      let data: any;
+    (async () => {
       try {
-        data = JSON.parse(text);
-      } catch {
-        throw new Error(`Server returned ${res.status}: ${text.slice(0, 300)}`);
-      }
-      if (!res.ok) throw new Error(data.error || "Something went wrong.");
+        const res = await fetch(`/api/creator-lookup?handle=${encodeURIComponent(xHandle)}`);
+        const text = await res.text();
+        let data: any;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          throw new Error(`Server returned ${res.status}: ${text.slice(0, 300)}`);
+        }
+        if (!res.ok) throw new Error(data.error || "Something went wrong.");
 
-      if (data.collections.length === 1) {
-        window.location.href = `/dashboard?collection=${data.collections[0].id}`;
-      } else {
-        setCollections(data.collections);
+        if (data.collections.length === 1) {
+          window.location.href = `/dashboard?collection=${data.collections[0].id}`;
+        } else {
+          setCollections(data.collections);
+        }
+      } catch (e: any) {
+        setError(e.message || "Something went wrong.");
+      } finally {
+        setLoading(false);
       }
-    } catch (e: any) {
-      setError(e.message || "Something went wrong.");
-    } finally {
-      setLoading(false);
-    }
-  }
+    })();
+  }, [xHandle]);
 
   return (
     <div className="wlp-page">
@@ -45,24 +46,23 @@ export default function SignInPage() {
           Sign in as a creator
         </h1>
         <p className="wlp-fade wlp-d1" style={{ fontSize: 14, color: "#6B6B72", textAlign: "center", margin: "0 0 26px" }}>
-          Paste the wallet address you used when you set up your collection.
+          Connect the X account you used when you set up your collection.
         </p>
-        <input
-          className="wlp-fade wlp-d2"
-          value={wallet}
-          onChange={(e) => setWallet(e.target.value)}
-          placeholder="rPQ8f...2kLm"
-          style={{ width: "100%", background: "#F7F7F8", border: "1px solid #E7E7EA", borderRadius: 9, padding: "13px 14px", fontSize: 14, marginBottom: 14, boxSizing: "border-box", fontFamily: "monospace" }}
-        />
-        {error && <p style={{ color: "#C0392B", fontSize: 13, margin: "0 0 14px" }}>{error}</p>}
-        <button
-          className="wlp-fade wlp-d2"
-          onClick={handleContinue}
-          disabled={loading}
-          style={{ width: "100%", background: "#2B4CFF", color: "#fff", border: "none", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14, padding: 15, borderRadius: 9, cursor: "pointer" }}
-        >
-          {loading ? "Looking up..." : "Continue"}
-        </button>
+
+        {!xHandle && (
+          <a
+            className="wlp-fade wlp-d2"
+            href="/api/auth/x/start?return_to=/signin"
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", background: "#0B0B0C", color: "#fff", borderRadius: 999, padding: "15px", fontSize: 14, fontWeight: 700, textDecoration: "none", boxSizing: "border-box" }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M18.9 2H22l-7.6 8.7L23 22h-7.1l-5.5-7.2L4 22H1l8.1-9.3L1 2h7.3l5 6.6L18.9 2zm-1.2 18h1.9L7.3 3.9H5.3L17.7 20z"/></svg>
+            Connect X
+          </a>
+        )}
+
+        {loading && <p className="wlp-fade" style={{ fontSize: 13, color: "#6B6B72", textAlign: "center", marginTop: 16 }}>Looking up...</p>}
+        {error && <p style={{ color: "#C0392B", fontSize: 13, margin: "16px 0 0", textAlign: "center" }}>{error}</p>}
+        {xError && <p style={{ color: "#C0392B", fontSize: 13, margin: "16px 0 0", textAlign: "center" }}>Couldn't verify your X account, try again.</p>}
 
         {collections && (
           <div style={{ marginTop: 20 }}>
@@ -93,5 +93,13 @@ export default function SignInPage() {
         @keyframes wlp-fadeUp { to { opacity: 1; transform: translateY(0); } }
       `}</style>
     </div>
+  );
+}
+
+export default function SignInPage() {
+  return (
+    <Suspense fallback={null}>
+      <SignInInner />
+    </Suspense>
   );
 }
