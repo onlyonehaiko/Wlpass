@@ -12,9 +12,9 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const wallet = req.nextUrl.searchParams.get("wallet");
-  if (!wallet) {
-    return NextResponse.json({ error: "Missing wallet address." }, { status: 400 });
+  const handle = req.nextUrl.searchParams.get("handle");
+  if (!handle) {
+    return NextResponse.json({ error: "Missing handle." }, { status: 400 });
   }
 
   const supabase = createClient(url, serviceKey);
@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
   const { data, error } = await supabase
     .from("collections")
     .select("id, collection_name, created_at")
-    .eq("creator_wallet", wallet.trim())
+    .eq("socials", `https://x.com/${handle}`)
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
   }
 
   if (!data || data.length === 0) {
-    return NextResponse.json({ error: "No submission found for that wallet address." }, { status: 404 });
+    return NextResponse.json({ error: "No submission found for that X account." }, { status: 404 });
   }
 
   return NextResponse.json({
