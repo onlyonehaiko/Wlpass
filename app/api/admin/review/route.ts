@@ -38,27 +38,20 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const { data: preview, error: prevErr } = await supabase
+  const { data: addresses, error: addrErr } = await supabase
     .from("addresses")
     .select("address")
-    .eq("collection_id", collectionId)
-    .limit(8);
+    .eq("collection_id", collectionId);
 
-  if (prevErr) {
+  if (addrErr) {
     return NextResponse.json(
-      { error: `Supabase error [${prevErr.code || "?"}]: ${prevErr.message}${prevErr.hint ? ` — hint: ${prevErr.hint}` : ""}` },
+      { error: `Supabase error [${addrErr.code || "?"}]: ${addrErr.message}${addrErr.hint ? ` — hint: ${addrErr.hint}` : ""}` },
       { status: 500 }
     );
   }
 
-  const { count } = await supabase
-    .from("addresses")
-    .select("*", { count: "exact", head: true })
-    .eq("collection_id", collectionId);
-
   return NextResponse.json({
     collection,
-    addressPreview: (preview || []).map((p: any) => p.address),
-    addressCount: count ?? 0,
+    addresses: (addresses || []).map((a: any) => a.address),
   });
 }
