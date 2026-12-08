@@ -57,9 +57,10 @@ export async function GET(req: NextRequest) {
       }).toString(),
     });
 
-    if (!tokenRes.ok) {
+        if (!tokenRes.ok) {
       const text = await tokenRes.text();
-      return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=${encodeURIComponent(text.slice(0, 200))}`);
+      const diag = `clientId_len=${clientId.length}|secret_len=${clientSecret.length}|${text.slice(0, 150)}`;
+      return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=${encodeURIComponent(diag)}`);
     }
 
     const tokenData = await tokenRes.json();
