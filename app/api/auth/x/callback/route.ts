@@ -39,26 +39,22 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=bad_state_payload`);
   }
 
-  const redirectUri = `${siteUrl}/api/auth/x/callback`;
-  const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
+    const redirectUri = `${siteUrl}/api/auth/x/callback`;
 
   try {
-            const tokenRes = await fetch("https://api.x.com/2/oauth2/token", {
+    const tokenRes = await fetch("https://api.x.com/2/oauth2/token", {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
-        Authorization: `Basic ${basicAuth}`,
       },
-            body: new URLSearchParams({
+      body: new URLSearchParams({
         grant_type: "authorization_code",
         code,
         redirect_uri: redirectUri,
         code_verifier: verifier,
         client_id: clientId,
-        client_secret: clientSecret,
       }).toString(),
     });
-
             if (!tokenRes.ok) {
       const text = await tokenRes.text();
       let decoded = "decode_failed";
