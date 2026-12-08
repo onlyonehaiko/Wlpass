@@ -6,15 +6,14 @@ function base64url(input: Buffer) {
 }
 
 export async function GET(req: NextRequest) {
-    const clientId = process.env.X_CLIENT_ID?.trim();
-  const clientSecret = process.env.X_CLIENT_SECRET?.trim();
+  const clientId = process.env.X_CLIENT_ID?.trim();
   const secret = process.env.ADMIN_SECRET;
   const siteUrl = "https://wlpass-five.vercel.app";
 
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state");
 
-  if (!clientId || !clientSecret || !secret) {
+  if (!clientId || !secret) {
     return NextResponse.json({ error: "Missing env vars." }, { status: 500 });
   }
   if (!code || !state) {
@@ -32,21 +31,21 @@ export async function GET(req: NextRequest) {
   }
 
   let verifier: string;
+  let returnTo = "/connect";
   try {
     const decoded = JSON.parse(Buffer.from(payload.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"));
     verifier = decoded.v;
+    returnTo = decoded.r === "/signin" ? "/signin" : "/connect";
   } catch {
     return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=bad_state_payload`);
   }
 
-    const redirectUri = `${siteUrl}/api/auth/x/callback`;
+  const redirectUri = `${siteUrl}/api/auth/x/callback`;
 
   try {
     const tokenRes = await fetch("https://api.x.com/2/oauth2/token", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         grant_type: "authorization_code",
         code,
@@ -55,32 +54,28 @@ export async function GET(req: NextRequest) {
         client_id: clientId,
       }).toString(),
     });
-            if (!tokenRes.ok) {
+
+    if (!tokenRes.ok) {
       const text = await tokenRes.text();
-      let decoded = "decode_failed";
-      try {
-        decoded = Buffer.from(clientId, "base64").toString("utf8");
-      } catch {}
-      const diag = `clientId_decoded=${decoded}|${text.slice(0, 150)}`;
-      return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=${encodeURIComponent(diag)}`);
+      return NextResponse.redirect(`${siteUrl}${returnTo}?x_error=1&detail=${encodeURIComponent(text.slice(0, 200))}`);
     }
 
     const tokenData = await tokenRes.json();
 
-        const meRes = await fetch("https://api.x.com/2/users/me", {
+    const meRes = await fetch("https://api.x.com/2/users/me", {
       headers: { Authorization: `Bearer ${tokenData.access_token}` },
     });
 
     if (!meRes.ok) {
       const text = await meRes.text();
-      return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=${encodeURIComponent(text.slice(0, 200))}`);
+      return NextResponse.redirect(`${siteUrl}${returnTo}?x_error=1&detail=${encodeURIComponent(text.slice(0, 200))}`);
     }
 
     const meData = await meRes.json();
     const username = meData.data?.username;
 
-    return NextResponse.redirect(`${siteUrl}/connect?x_handle=${encodeURIComponent(username)}`);
+    return NextResponse.redirect(`${siteUrl}${returnTo}?x_handle=${encodeURIComponent(username)}`);
   } catch (e: any) {
-    return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=${encodeURIComponent(e.message || "unknown")}`);
+    return NextResponse.redirect(`${siteUrl}${returnTo}?x_error=1&detail=${encodeURIComponent(e.message || "unknown")}`);
   }
 }
