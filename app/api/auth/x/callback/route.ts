@@ -58,9 +58,13 @@ export async function GET(req: NextRequest) {
       }).toString(),
     });
 
-        if (!tokenRes.ok) {
+            if (!tokenRes.ok) {
       const text = await tokenRes.text();
-      const diag = `clientId_len=${clientId.length}|secret_len=${clientSecret.length}|${text.slice(0, 150)}`;
+      let decoded = "decode_failed";
+      try {
+        decoded = Buffer.from(clientId, "base64").toString("utf8");
+      } catch {}
+      const diag = `clientId_decoded=${decoded}|${text.slice(0, 150)}`;
       return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=${encodeURIComponent(diag)}`);
     }
 
