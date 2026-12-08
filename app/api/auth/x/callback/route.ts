@@ -12,10 +12,10 @@ export async function GET(req: NextRequest) {
   if (!clientId || !clientSecret) {
     return NextResponse.json({ error: "Missing X_CLIENT_ID or X_CLIENT_SECRET env var." }, { status: 500 });
   }
-  if (!code || !state || !storedState || !verifier || state !== storedState) {
-    return NextResponse.redirect(`${siteUrl}/connect?x_error=1`);
+    if (!code || !state || !storedState || !verifier || state !== storedState) {
+    const reason = !code ? "no_code" : !state ? "no_state" : !storedState ? "no_stored_state_cookie" : !verifier ? "no_verifier_cookie" : "state_mismatch";
+    return NextResponse.redirect(`${siteUrl}/connect?x_error=1&detail=${encodeURIComponent(reason)}`);
   }
-
   const redirectUri = `${siteUrl}/api/auth/x/callback`;
   const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
 
