@@ -98,7 +98,12 @@ const xErrorDetail = params.get("detail");
               Connect X
             </a>
           )}
-          {xError && <p style={{ color: "#C0392B", fontSize: 12, margin: "0 0 10px" }}>Couldn't verify your X account, try again.</p>}
+          {xError && (
+  <p style={{ color: "#C0392B", fontSize: 12, margin: "0 0 10px" }}>
+    Couldn't verify your X account, try again.
+    {xErrorDetail && <><br />Detail: {xErrorDetail}</>}
+  </p>
+)}
           <p style={{ fontSize: 12, color: "#9A9AA0", margin: "0 0 18px" }}>
             Required. This confirms it's really you, so no one else can submit a list under your name.
           </p>
