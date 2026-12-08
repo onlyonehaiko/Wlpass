@@ -1,6 +1,6 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 
 const tokens = {
   ink: "#0B0B0C",
@@ -24,27 +24,24 @@ function timeAgo(iso: string) {
 type Collection = {
   id: string;
   collection_name: string;
-  status: string;
+  socials: string | null;
+  description: string | null;
+  creator_wallet: string;
   created_at: string;
-  pass_image_url: string | null;
 };
 
 function ReviewInner() {
   const params = useSearchParams();
+  const router = useRouter();
   const collectionId = params.get("collection") || "";
 
   const [secret, setSecret] = useState("");
   const [authed, setAuthed] = useState(false);
   const [collection, setCollection] = useState<Collection | null>(null);
-  const [addressPreview, setAddressPreview] = useState<string[]>([]);
-  const [addressCount, setAddressCount] = useState(0);
+  const [addresses, setAddresses] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [finalizing, setFinalizing] = useState(false);
-  const [done, setDone] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     const stored = typeof window !== "undefined" ? localStorage.getItem("wlpass_admin_secret") : null;
@@ -75,8 +72,7 @@ function ReviewInner() {
       }
       if (!res.ok) throw new Error(`[${res.status}] ${data.error || "Unknown error"}`);
       setCollection(data.collection);
-      setAddressPreview(data.addressPreview);
-      setAddressCount(data.addressCount);
+      setAddresses(data.addresses);
     } catch (e: any) {
       setError(e.message || "Something went wrong.");
     } finally {
@@ -90,29 +86,18 @@ function ReviewInner() {
     setAuthed(true);
   }
 
-  function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    setFile(f);
-    setPreview(URL.createObjectURL(f));
-  }
-
-  async function handleFinalize() {
-    setError("");
-    if (!file) {
-      setError("Choose a pass image first.");
+  async function handleDelete() {
+    if (!collection) return;
+    if (!window.confirm(`Delete "${collection.collection_name}" and all its addresses? This can't be undone.`)) {
       return;
     }
-    setFinalizing(true);
+    setDeleting(true);
+    setError("");
     try {
-      const formData = new FormData();
-      formData.append("collectionId", collectionId);
-      formData.append("passImage", file);
-
-      const res = await fetch("/api/admin/finalize", {
+      const res = await fetch("/api/admin/delete-collection", {
         method: "POST",
-        headers: { "x-admin-secret": secret },
-        body: formData,
+        headers: { "Content-Type": "application/json", "x-admin-secret": secret },
+        body: JSON.stringify({ collectionId }),
       });
       const text = await res.text();
       let data: any;
@@ -122,11 +107,11 @@ function ReviewInner() {
         throw new Error(`Server returned ${res.status}: ${text.slice(0, 300)}`);
       }
       if (!res.ok) throw new Error(`[${res.status}] ${data.error || "Unknown error"}`);
-      setDone(true);
+      router.push("/admin");
     } catch (e: any) {
       setError(e.message || "Something went wrong.");
     } finally {
-      setFinalizing(false);
+      setDeleting(false);
     }
   }
 
@@ -154,88 +139,49 @@ function ReviewInner() {
   }
 
   return (
-    <div style={{ width: "100%", maxWidth: 1040, margin: "0 auto", padding: "28px 20px 48px" }}>
-      <div style={{ fontSize: 12, color: "#9A9AA0", marginBottom: 6 }}>Admin, queue, {collection?.collection_name || "..."}</div>
-      <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 21, marginBottom: 24 }}>Review submission</h1>
+    <div style={{ width: "100%", maxWidth: 640, margin: "0 auto", padding: "28px 20px 48px" }}>
+      <div style={{ fontSize: 12, color: "#9A9AA0", marginBottom: 6 }}>Admin, collections, {collection?.collection_name || "..."}</div>
+      <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 21, marginBottom: 24 }}>Collection details</h1>
 
       {loading && <p style={{ fontSize: 14, color: tokens.sub }}>Loading...</p>}
       {error && <p style={{ color: "#C0392B", fontSize: 13, marginBottom: 16 }}>{error}</p>}
 
       {collection && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18 }}>
-          <div style={{ border: `1px solid ${tokens.line}`, borderRadius: 12, padding: 22 }}>
-            <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 15, marginBottom: 18 }}>{collection.collection_name}</h2>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 20 }}>
-              <div>
-                <div style={{ fontSize: 12, color: tokens.sub, marginBottom: 4 }}>Addresses</div>
-                <div style={{ fontSize: 19, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif", color: tokens.accent }}>{addressCount}</div>
-              </div>
-              <div>
-                <div style={{ fontSize: 12, color: tokens.sub, marginBottom: 4 }}>Submitted</div>
-                <div style={{ fontSize: 19, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif" }}>{timeAgo(collection.created_at)}</div>
-              </div>
+        <div style={{ border: `1px solid ${tokens.line}`, borderRadius: 12, padding: 22, marginBottom: 20 }}>
+          <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 17, marginBottom: 6 }}>{collection.collection_name}</h2>
+          {collection.description && <p style={{ fontSize: 13, color: tokens.sub, marginBottom: 14 }}>{collection.description}</p>}
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 16 }}>
+            <div>
+              <div style={{ fontSize: 12, color: tokens.sub, marginBottom: 4 }}>Addresses</div>
+              <div style={{ fontSize: 18, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif", color: tokens.accent }}>{addresses.length}</div>
             </div>
-            <div style={{ fontSize: 12, color: tokens.sub, marginBottom: 8 }}>Address list preview</div>
-            <div style={{ background: tokens.surface, border: `1px solid ${tokens.line}`, borderRadius: 9, padding: 14, fontFamily: "monospace", fontSize: 12, color: tokens.sub, lineHeight: 2 }}>
-              {addressPreview.map((a, i) => (
-                <div key={i}>{a}</div>
-              ))}
+            <div>
+              <div style={{ fontSize: 12, color: tokens.sub, marginBottom: 4 }}>Submitted</div>
+              <div style={{ fontSize: 18, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif" }}>{timeAgo(collection.created_at)}</div>
             </div>
           </div>
 
-          <div style={{ border: `1px solid ${tokens.line}`, borderRadius: 12, padding: 22, display: "flex", flexDirection: "column" }}>
-            <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 15, marginBottom: 18 }}>Pass artwork</h2>
+          <div style={{ fontSize: 12, color: tokens.sub, marginBottom: 4 }}>X account</div>
+          <div style={{ fontSize: 13, marginBottom: 14 }}>{collection.socials ? collection.socials.replace("https://x.com/", "@") : "—"}</div>
 
-            {done ? (
-              <p style={{ fontSize: 14, color: tokens.sub }}>Finalized, this collection is ready to send.</p>
-            ) : (
-              <>
-                <label
-                  style={{
-                    flex: 1,
-                    border: "1px dashed #C7CCDD",
-                    background: tokens.surface,
-                    borderRadius: 9,
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                    minHeight: 170,
-                    marginBottom: 18,
-                    cursor: "pointer",
-                    overflow: "hidden",
-                  }}
-                >
-                  <input type="file" accept="image/*" onChange={handleFile} style={{ display: "none" }} />
-                  {preview ? (
-                    <img src={preview} alt="Pass artwork preview" style={{ maxWidth: "100%", maxHeight: 160, objectFit: "contain" }} />
-                  ) : (
-                    <span style={{ fontSize: 13, color: tokens.sub }}>Drop the final pass image</span>
-                  )}
-                </label>
-                <button
-                  onClick={handleFinalize}
-                  disabled={finalizing || !file}
-                  style={{
-                    background: tokens.accent,
-                    color: "#fff",
-                    border: "none",
-                    fontFamily: "'Space Grotesk', sans-serif",
-                    fontWeight: 700,
-                    fontSize: 14,
-                    padding: 15,
-                    borderRadius: 9,
-                    cursor: "pointer",
-                    textAlign: "center",
-                    opacity: finalizing || !file ? 0.6 : 1,
-                  }}
-                >
-                  {finalizing ? "Finalizing..." : "Finalize and unlock send"}
-                </button>
-              </>
-            )}
+          <div style={{ fontSize: 12, color: tokens.sub, marginBottom: 4 }}>Creator wallet</div>
+          <div style={{ fontSize: 12, fontFamily: "monospace", color: tokens.sub, marginBottom: 18, wordBreak: "break-all" }}>{collection.creator_wallet}</div>
+
+          <div style={{ fontSize: 12, color: tokens.sub, marginBottom: 8 }}>Address list</div>
+          <div style={{ background: tokens.surface, border: `1px solid ${tokens.line}`, borderRadius: 9, padding: 14, fontFamily: "monospace", fontSize: 12, color: tokens.sub, lineHeight: 1.9, maxHeight: 240, overflowY: "auto", marginBottom: 20 }}>
+            {addresses.map((a, i) => (
+              <div key={i}>{a}</div>
+            ))}
           </div>
+
+          <button
+            onClick={handleDelete}
+            disabled={deleting}
+            style={{ width: "100%", background: "none", border: "1px solid #E7B9B4", color: "#C0392B", fontWeight: 600, fontSize: 14, padding: 13, borderRadius: 9, cursor: "pointer" }}
+          >
+            {deleting ? "Deleting..." : "Delete this collection"}
+          </button>
         </div>
       )}
     </div>
