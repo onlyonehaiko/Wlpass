@@ -16,8 +16,12 @@ const xErrorDetail = params.get("detail");
 
   async function handleSubmit() {
     setError("");
-    if (!wallet.trim() || !name.trim()) {
+        if (!wallet.trim() || !name.trim()) {
       setError("Wallet address and collection name are required.");
+      return;
+    }
+    if (!xHandle) {
+      setError("Connect your X account first.");
       return;
     }
     if (!xHandle) {
