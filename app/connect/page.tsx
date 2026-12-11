@@ -54,8 +54,9 @@ const xErrorDetail = params.get("detail");
       }
 
       router.push(`/upload?collection=${data.id}`);
-    } catch (e: any) {
-      setError(e.message || "Something went wrong.");
+        } catch (e: any) {
+      console.error(e);
+      setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
