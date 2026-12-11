@@ -27,7 +27,7 @@ export default function CheckWalletPage() {
       }
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
       setMatches(data.matches);
-        } catch (e: any) {
+    } catch (e: any) {
       console.error(e);
       setError("Something went wrong. Please try again.");
     } finally {
@@ -38,6 +38,9 @@ export default function CheckWalletPage() {
   return (
     <div className="wlp-page">
       <div className="wlp-wrap">
+        <a href="/" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "#6B6B72", textDecoration: "none", marginBottom: 20 }}>
+          ← WL Pass
+        </a>
         <div style={{ textAlign: "center" }}>
           <h1 className="wlp-fade wlp-d1" style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 23, margin: "0 0 10px" }}>
             Check my wallet
