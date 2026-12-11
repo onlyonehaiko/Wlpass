@@ -27,8 +27,9 @@ export default function CheckWalletPage() {
       }
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
       setMatches(data.matches);
-    } catch (e: any) {
-      setError(e.message || "Something went wrong.");
+        } catch (e: any) {
+      console.error(e);
+      setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
