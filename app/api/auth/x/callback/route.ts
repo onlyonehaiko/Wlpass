@@ -74,7 +74,11 @@ export async function GET(req: NextRequest) {
     const meData = await meRes.json();
     const username = meData.data?.username;
 
-    return NextResponse.redirect(`${siteUrl}${returnTo}?x_handle=${encodeURIComponent(username)}`);
+        const sessionPayload = base64url(Buffer.from(JSON.stringify({ h: username, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 })));
+    const sessionSig = base64url(crypto.createHmac("sha256", secret).update(sessionPayload).digest());
+    const res = NextResponse.redirect(`${siteUrl}${returnTo}?x_handle=${encodeURIComponent(username)}`);
+    res.cookies.set("wlpass_x_session", `${sessionPayload}.${sessionSig}`, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 7 * 24 * 60 * 60, path: "/" });
+    return res;
   } catch (e: any) {
     return NextResponse.redirect(`${siteUrl}${returnTo}?x_error=1&detail=${encodeURIComponent(e.message || "unknown")}`);
   }
