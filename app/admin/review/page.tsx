@@ -28,6 +28,7 @@ type Collection = {
   description: string | null;
   creator_wallet: string;
   created_at: string;
+  approved: boolean;
 };
 
 function ReviewInner() {
@@ -42,6 +43,7 @@ function ReviewInner() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [togglingApproval, setTogglingApproval] = useState(false);
 
   useEffect(() => {
     const stored = typeof window !== "undefined" ? localStorage.getItem("wlpass_admin_secret") : null;
@@ -84,6 +86,32 @@ function ReviewInner() {
     if (!secret.trim()) return;
     localStorage.setItem("wlpass_admin_secret", secret.trim());
     setAuthed(true);
+  }
+
+  async function handleToggleApproval() {
+    if (!collection) return;
+    setTogglingApproval(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/toggle-approval", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-admin-secret": secret },
+        body: JSON.stringify({ collectionId, approved: !collection.approved }),
+      });
+      const text = await res.text();
+      let data: any;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(`Server returned ${res.status}: ${text.slice(0, 300)}`);
+      }
+      if (!res.ok) throw new Error(`[${res.status}] ${data.error || "Unknown error"}`);
+      setCollection((prev) => (prev ? { ...prev, approved: !prev.approved } : prev));
+    } catch (e: any) {
+      setError(e.message || "Something went wrong.");
+    } finally {
+      setTogglingApproval(false);
+    }
   }
 
   async function handleDelete() {
@@ -174,6 +202,25 @@ function ReviewInner() {
               <div key={i}>{a}</div>
             ))}
           </div>
+
+          <button
+            onClick={handleToggleApproval}
+            disabled={togglingApproval}
+            style={{
+              width: "100%",
+              background: collection.approved ? tokens.surface : tokens.accent,
+              color: collection.approved ? tokens.ink : "#fff",
+              border: collection.approved ? `1px solid ${tokens.line}` : "none",
+              fontWeight: 700,
+              fontSize: 14,
+              padding: 13,
+              borderRadius: 9,
+              cursor: "pointer",
+              marginBottom: 12,
+            }}
+          >
+            {togglingApproval ? "..." : collection.approved ? "Remove from public directory" : "List in public directory"}
+          </button>
 
           <button
             onClick={handleDelete}
