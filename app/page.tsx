@@ -79,6 +79,12 @@ export default function LandingPage() {
             <div className="wlp-feat-d">Checked directly against the list the creator submitted, not a screenshot or a second-hand reply.</div>
           </div>
         </div>
+        
+      <div className="wlp-fade" style={{ animationDelay: ".9s", textAlign: "center", paddingBottom: 30 }}>
+          <a href="/collections" style={{ fontSize: 13, color: "#9A9AA0", textDecoration: "none" }}>
+            Browse live collections
+          </a>
+        </div>
       </div>
 
       <style>{`
